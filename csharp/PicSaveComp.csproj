@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Optimize>true</Optimize>
+    <AssemblyName>PicSaveComp</AssemblyName>
+    <RootNamespace>PicSaveComp</RootNamespace>
+    <ApplicationIcon>assets\icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <DebugType>none</DebugType>
+
+    <Product>PicSaveComp</Product>
+    <Company>Dreament</Company>
+    <Authors>Sarkament Ádám</Authors>
+    <Copyright>© 2026 Sarkament Ádám – Hungary</Copyright>
+    <Description>PicSaveComp – észlelés-alapú JPEG újratömörítő</Description>
+    <Version>1.2.0</Version>
+    <FileVersion>1.2.0.0</FileVersion>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
+    <InformationalVersion>1.2 (C#)</InformationalVersion>
+    <NeutralLanguage>hu-HU</NeutralLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Numerics" />
+    <None Remove="bin_tools\**\*;README_kiadas.md;FEJLESZTOI_JEGYZET.md;out*\**;dist\**" />
+    <Compile Remove="out*\**;dist\**" />
+    <None Include="bin_tools\**\*" Link="bin\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="README_kiadas.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

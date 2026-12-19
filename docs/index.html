@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="hu" data-lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PicSaveComp – JPEG újratömörítő</title>
+<meta name="description" content="PicSaveComp: észlelés-alapú JPEG újratömörítő Windowsra. Kisebb fájl, szemmel nem látható különbség.">
+<link rel="icon" href="img/favicon.ico">
+<style>
+  :root {
+    --navy: #1f3b5c; --navy-2: #2a4d75; --amber: #e0a030; --ink: #1d2430; --muted: #5b6573;
+    --line: #e3e7ee; --bg: #f6f8fb; --card: #ffffff; --good: #1b8a3a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: var(--navy-2); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+
+  /* nyelvváltás / language switch */
+  html[data-lang="hu"] [lang="en"]:not(html), html[data-lang="en"] [lang="hu"]:not(html) { display: none !important; }
+
+  header.top { background: var(--navy); color: #fff; }
+  .bar { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+  .logo { width: 40px; height: 40px; border-radius: 9px; overflow: hidden; display: grid; grid-template-rows: 60% 40%; font-weight: 800; text-align: center; flex: none; }
+  .logo b { background: #2a4d75; display: grid; place-items: center; font-size: 17px; }
+  .logo i { background: var(--amber); color: var(--navy); font-style: normal; font-size: 8px; display: grid; place-items: center; letter-spacing: .5px; }
+  .bar .name { font-weight: 700; font-size: 19px; }
+  .bar nav { margin-left: auto; display: flex; gap: 18px; align-items: center; font-size: 15px; }
+  .bar nav a { color: #cfe0f5; text-decoration: none; }
+  .bar nav a:hover { color: #fff; }
+  .lang { border: 1px solid #ffffff55; border-radius: 6px; overflow: hidden; display: flex; }
+  .lang button { background: none; border: 0; color: #cfe0f5; padding: 3px 9px; font: inherit; font-size: 13px; cursor: pointer; }
+  html[data-lang="hu"] .lang [data-set="hu"], html[data-lang="en"] .lang [data-set="en"] { background: #fff; color: var(--navy); }
+
+  .hero { padding: 56px 0 64px; }
+  .hero h1 { font-size: 40px; line-height: 1.15; margin: 0 0 14px; max-width: 760px; }
+  .hero p.lead { font-size: 19px; color: #d5e2f2; max-width: 680px; margin: 0 0 28px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+  .btn.main { background: var(--amber); color: var(--navy); }
+  .btn.ghost { border: 1px solid #ffffff66; color: #fff; }
+  .hero .stats { display: flex; flex-wrap: wrap; gap: 34px; margin-top: 40px; }
+  .stats div { font-size: 14px; color: #cfe0f5; }
+  .stats strong { display: block; font-size: 30px; color: #fff; line-height: 1.1; }
+
+  section { padding: 56px 0; }
+  section.alt { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  h2 { font-size: 28px; margin: 0 0 8px; color: var(--navy); }
+  .sub { color: var(--muted); margin: 0 0 28px; max-width: 720px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 14px; }
+  section.alt .card { background: var(--bg); }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .shot { margin: 0; }
+  .shot img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 6px 24px #1f3b5c1f; background: #fff; }
+  .shot figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .shots { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: start; }
+  .shots .side { display: grid; gap: 20px; }
+  .opt-img { display: none; }  /* csak ha a kép betöltődött / shown only once loaded */
+  .opt-img.ok { display: block; }
+
+  /* sávdiagram / bar chart */
+  .bars { display: grid; gap: 10px; max-width: 760px; }
+  .row { display: grid; grid-template-columns: 170px 1fr 64px; gap: 12px; align-items: center; font-size: 15px; }
+  .track { background: #e9edf3; border-radius: 5px; height: 22px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 5px; background: var(--navy-2); }
+  .fill.ref { background: #9aa6b5; }
+  .fill.best { background: var(--amber); }
+  .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-variant-numeric: tabular-nums; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { background: #eef2f7; font-size: 14px; color: var(--muted); font-weight: 600; }
+  td.n, th.n { text-align: right; }
+  tr:last-child td { border-bottom: 0; }
+  td strong { color: var(--good); }
+  .note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+
+  .warn { background: #fff7e6; border: 1px solid #f0d08a; border-radius: 10px; padding: 14px 18px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .steps li { counter-increment: s; position: relative; padding-left: 42px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+  code { background: #eef2f7; padding: 1px 6px; border-radius: 4px; font-size: 14px; }
+  pre { background: #1d2430; color: #e6edf6; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 14px; }
+
+  footer { background: var(--navy); color: #cfe0f5; padding: 30px 0; font-size: 14px; }
+  footer a { color: #fff; }
+
+  @media (max-width: 760px) {
+    .hero h1 { font-size: 30px; }
+    .shots { grid-template-columns: 1fr; }
+    .bar nav a.opt { display: none; }
+    .row { grid-template-columns: 110px 1fr 56px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <div class="logo" aria-hidden="true"><b>PS</b><i>COMP</i></div>
+    <span class="name">PicSaveComp</span>
+    <nav>
+      <a class="opt" href="#funkciok"><span lang="hu">Funkciók</span><span lang="en">Features</span></a>
+      <a class="opt" href="#eredmenyek"><span lang="hu">Eredmények</span><span lang="en">Results</span></a>
+      <a class="opt" href="#letoltes"><span lang="hu">Letöltés</span><span lang="en">Download</span></a>
+      <div class="lang" role="group" aria-label="Nyelv / Language">
+        <button type="button" data-set="hu">HU</button><button type="button" data-set="en">EN</button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="wrap hero">
+    <h1>
+      <span lang="hu">Kisebb JPEG-ek, szemmel látható különbség nélkül.</span>
+      <span lang="en">Smaller JPEGs, without a visible difference.</span>
+    </h1>
+    <p class="lead">
+      <span lang="hu">A PicSaveComp képenként külön megkeresi, mennyi tömörítést bír el a kép, és csak addig megy el, amíg a minőség szemre nem romlik. A metaadatok és a fájl dátuma is megmarad.</span>
+      <span lang="en">PicSaveComp finds, for every image separately, how much compression it can take, and stops before the quality visibly drops. Metadata and the file date are kept.</span>
+    </p>
+    <div class="btns">
+      <a class="btn main" data-gh="releases" href="#letoltes"><span lang="hu">Letöltés Windowsra</span><span lang="en">Download for Windows</span></a>
+      <a class="btn ghost" data-gh="repo" href="#"><span lang="hu">Forráskód (GitHub)</span><span lang="en">Source code (GitHub)</span></a>
+    </div>
+    <div class="stats">
+      <div><strong><span lang="hu">−25,7%</span><span lang="en">−25.7%</span></strong><span lang="hu">átlagos megtakarítás*</span><span lang="en">average saving*</span></div>
+      <div><strong><span lang="hu">2,5 mp</span><span lang="en">2.5 s</span></strong><span lang="hu">egy 4K kép, egy szálon</span><span lang="en">one 4K image, one thread</span></div>
+      <div><strong><span lang="hu">2,5 MB</span><span lang="en">2.5 MB</span></strong><span lang="hu">a teljes program (C++)</span><span lang="en">the whole program (C++)</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="funkciok">
+  <div class="wrap">
+    <h2><span lang="hu">Amit érdemes tudni róla</span><span lang="en">What it does</span></h2>
+    <p class="sub">
+      <span lang="hu">Egyszerű, egyablakos program: behúzod a képeket vagy a mappát, megnyomod az Indítást, és a lista soronként mutatja, mennyit spórolt.</span>
+      <span lang="en">A simple one-window program: drop in images or a folder, press Start, and the list shows the saving row by row.</span>
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3><span lang="hu">Két eljárás, a jobbik nyer</span><span lang="en">Two encoders, the better one wins</span></h3>
+        <p><span lang="hu">A saját <b>Q-Tune</b> és a Google <b>jpegli</b>. Automatikus módban mindkettőt kipróbálja, és a kisebbet tartja meg. Azt is kiírja, melyik nyert.</span><span lang="en">The built-in <b>Q-Tune</b> and Google's <b>jpegli</b>. Automatic mode tries both, keeps the smaller one and shows which one won.</span></p>
+      </div>
+      <div class="card">
+        <h3><span lang="hu">Minőségőr</span><span lang="en">Quality guard</span></h3>
+        <p><span lang="hu">Minden próbát lemér: az egész képet és a legrosszabb részleteket külön is, így helyi romlás sem csúszhat át.</span><span lang="en">Every attempt is measured: the whole image and its worst local parts separately, so local damage cannot slip through.</span></p>
+      </div>
+      <div class="card">
+        <h3><span lang="hu">Ha nem éri meg, nem nyúl hozzá</span><span lang="en">If it isn't worth it, it doesn't touch it</span></h3>
+        <p><span lang="hu">1%-nál kisebb nyereségnél az eredeti fájl változatlanul marad.</span><span lang="en">Below a 1% gain the original file stays unchanged.</span></p>
+      </div>
+      <div class="card">
+        <h3><span lang="hu">Megmarad, ami fontos</span><span lang="en">Keeps what matters</span></h3>
+        <p><span lang="hu">EXIF (fényképezőgép, GPS), ICC színprofil, XMP és a fájl dátuma.</span><span lang="en">EXIF (camera, GPS), ICC colour profile, XMP and the file date.</span></p>
+      </div>
+      <div class="card">
+        <h3><span lang="hu">Összehasonlító ablak</span><span lang="en">Compare window</span></h3>
+        <p><span lang="hu">Egymás mellett, osztott (csúszkás) és különbség nézet, a két kép szinkronban nagyítható és mozgatható.</span><span lang="en">Side-by-side, split (slider) and difference views, both images zoom and pan together.</span></p>
+      </div>
+      <div class="card">
+        <h3><span lang="hu">Kötegelt és parancssoros</span><span lang="en">Batch and command line</span></h3>
+        <p><span lang="hu">Egész mappák almappákkal együtt, a mappaszerkezet megmarad. Parancssorból is indítható.</span><span lang="en">Whole folder trees, keeping the folder structure. Can be run from the command line too.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="kepek">
+  <div class="wrap">
+    <h2><span lang="hu">Így néz ki</span><span lang="en">Screenshots</span></h2>
+    <p class="sub"><span lang="hu">A felület magyar nyelvű.</span><span lang="en">The user interface is in Hungarian.</span></p>
+    <div class="shots">
+      <figure class="shot">
+        <img src="img/main.png" alt="PicSaveComp főablak" loading="lazy">
+        <figcaption><span lang="hu">Főablak: kimenet, erősség, kódoló, lista.</span><span lang="en">Main window: output, strength, encoder, file list.</span></figcaption>
+      </figure>
+      <div class="side">
+        <figure class="shot">
+          <img src="img/about.png" alt="Névjegy ablak" loading="lazy">
+          <figcaption><span lang="hu">Névjegy</span><span lang="en">About</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/help.png" alt="Súgó ablak" loading="lazy">
+          <figcaption><span lang="hu">Beépített, kereshető súgó</span><span lang="en">Built-in, searchable help</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <!-- Saját fotóval készült összehasonlító képek ide tehetők (img/compare_split.png, img/compare_zoom.png);
+         ha a fájl nincs meg, a kép nem jelenik meg.
+         EN: Compare screenshots made with your own photos can go here; missing files are simply hidden. -->
+    <div class="shots" style="margin-top:20px">
+      <figure class="shot opt-img">
+        <img src="img/compare_split.png" alt="Összehasonlító ablak, osztott nézet" loading="lazy">
+        <figcaption><span lang="hu">Osztott nézet: balra az eredeti, jobbra a tömörített.</span><span lang="en">Split view: original on the left, compressed on the right.</span></figcaption>
+      </figure>
+      <figure class="shot opt-img">
+        <img src="img/compare_zoom.png" alt="Összehasonlító ablak, nagyítva" loading="lazy">
+        <figcaption><span lang="hu">Egymás mellett, 150%-ra nagyítva.</span><span lang="en">Side by side, zoomed to 150%.</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="eredmenyek">
+  <div class="wrap">
+    <h2><span lang="hu">Eredmények</span><span lang="en">Results</span></h2>
+    <p class="sub">
+      <span lang="hu">299 vegyes JPEG fotón mérve, „Normál” erősséggel. A megtakarítás az eredeti mérethez képest értendő; a JPEGmini ugyanezen képek tömörített változata.</span>
+      <span lang="en">Measured on 299 mixed JPEG photos, preset “Normál”. Saving relative to the original size; JPEGmini is the same images compressed by JPEGmini.</span>
+    </p>
+    <div class="bars">
+      <div class="row"><span>JPEGmini</span><div class="track"><div class="fill ref" style="width:73.9%"></div></div><span class="val">19,0%</span></div>
+      <div class="row"><span>PicSaveComp Q-Tune</span><div class="track"><div class="fill" style="width:76.7%"></div></div><span class="val">19,7%</span></div>
+      <div class="row"><span>PicSaveComp jpegli</span><div class="track"><div class="fill" style="width:92.6%"></div></div><span class="val">23,8%</span></div>
+      <div class="row"><span><b><span lang="hu">PicSaveComp Auto</span><span lang="en">PicSaveComp Auto</span></b></span><div class="track"><div class="fill best" style="width:100%"></div></div><span class="val">25,7%</span></div>
+    </div>
+    <p class="note">
+      <span lang="hu">Átlagos minőség (fényerő SSIM, 1,000 = azonos): JPEGmini 0,988 · PicSaveComp Automatikus 0,986. Mindkettő szemmel nem látható eltérés.</span>
+      <span lang="en">Average quality (luma SSIM, 1.000 = identical): JPEGmini 0.988 · PicSaveComp Auto 0.986. Both are visually lossless.</span>
+    </p>
+
+    <h3 style="margin-top:40px;color:var(--navy)"><span lang="hu">Sebesség</span><span lang="en">Speed</span></h3>
+    <table>
+      <thead>
+        <tr><th><span lang="hu">Feladat</span><span lang="en">Task</span></th><th class="n">Python</th><th class="n">C#</th><th class="n">C++</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span lang="hu">1 db 4K kép, Q-Tune, 1 szál</span><span lang="en">one 4K image, Q-Tune, 1 thread</span></td><td class="n">8,7 s</td><td class="n">3,9 s</td><td class="n"><strong>2,5 s</strong></td></tr>
+        <tr><td><span lang="hu">38 kép, Automatikus, minden mag</span><span lang="en">38 images, Auto, all cores</span></td><td class="n">76 s</td><td class="n">78 s</td><td class="n"><strong>40 s</strong></td></tr>
+        <tr><td><span lang="hu">299 kép, Automatikus, minden mag</span><span lang="en">299 images, Auto, all cores</span></td><td class="n">–</td><td class="n">–</td><td class="n"><strong>374 s</strong></td></tr>
+        <tr><td><span lang="hu">Letöltési méret (ZIP)</span><span lang="en">Download size (ZIP)</span></td><td class="n">62 MB</td><td class="n">2,3 MB</td><td class="n">2,5 MB</td></tr>
+      </tbody>
+    </table>
+    <p class="note">
+      <span lang="hu">Mérőgép: AMD Ryzen 5 5600X (6 mag / 12 szál), Windows 10. Az Automatikus mód kb. kétszer annyi ideig tart, mert mindkét eljárást lefuttatja. * A megtakarítás képtől függ: egy már erősen tömörített kép keveset, egy nagy, jó minőségű fotó akár 40–50%-ot is nyerhet.</span>
+      <span lang="en">Test machine: AMD Ryzen 5 5600X (6 cores / 12 threads), Windows 10. Automatic mode takes about twice as long because it runs both encoders. * Savings depend on the image: an already heavily compressed image gains little, a large high-quality photo can gain 40–50%.</span>
+    </p>
+  </div>
+</section>
+
+<section class="alt" id="letoltes">
+  <div class="wrap">
+    <h2><span lang="hu">Letöltés</span><span lang="en">Download</span></h2>
+    <p class="sub">
+      <span lang="hu">Három, egyformán működő változat. Ha nem tudod, melyik kell: a C++.</span>
+      <span lang="en">Three builds that work the same way. If unsure, pick C++.</span>
+    </p>
+    <table>
+      <thead><tr><th><span lang="hu">Változat</span><span lang="en">Build</span></th><th class="n"><span lang="hu">Méret</span><span lang="en">Size</span></th><th><span lang="hu">Megjegyzés</span><span lang="en">Notes</span></th></tr></thead>
+      <tbody>
+        <tr><td><b>C++</b> · <code>PicSaveComp-1.2-CPP-win64.zip</code></td><td class="n">2,5 MB</td><td><span lang="hu">ajánlott – a leggyorsabb, nem kell hozzá semmi</span><span lang="en">recommended – fastest, no dependencies</span></td></tr>
+        <tr><td><b>C#</b> · <code>PicSaveComp-1.2-CSharp-win.zip</code></td><td class="n">2,3 MB</td><td><span lang="hu">.NET Framework 4.8 (a Windows 10/11 része)</span><span lang="en">.NET Framework 4.8 (part of Windows 10/11)</span></td></tr>
+        <tr><td><b>Python</b> · <code>PicSaveComp-1.2-Python-win64.zip</code></td><td class="n">62 MB</td><td><span lang="hu">az eredeti változat, beépített futtatókörnyezettel</span><span lang="en">the original version, with bundled runtime</span></td></tr>
+      </tbody>
+    </table>
+    <div class="btns" style="margin-top:18px"><a class="btn main" data-gh="releases" href="#"><span lang="hu">Ugrás a kiadásokhoz</span><span lang="en">Go to Releases</span></a></div>
+
+    <h3 style="margin-top:36px;color:var(--navy)"><span lang="hu">Használat</span><span lang="en">Usage</span></h3>
+    <ol class="steps">
+      <li><span lang="hu">Csomagold ki, és indítsd a <code>PicSaveComp.exe</code>-t. Telepíteni nem kell. A <code>bin</code> mappát hagyd mellette, abban van a jpegli.</span><span lang="en">Unzip and start <code>PicSaveComp.exe</code>, no installation needed. Keep the <code>bin</code> folder next to it: it contains jpegli.</span></li>
+      <li><span lang="hu">Húzd a képeket vagy a mappát az ablakra.</span><span lang="en">Drag images or a folder onto the window.</span></li>
+      <li><span lang="hu">Válassz kimeneti mappát, az Erősség maradhat „Normál”, a Kódoló „Automatikus”.</span><span lang="en">Choose an output folder; leave strength on “Normál” and the encoder on “Automatikus”.</span></li>
+      <li><span lang="hu">Indítás. Dupla kattintás egy kész sorra: összehasonlító ablak.</span><span lang="en">Start. Double-click a finished row to open the compare window.</span></li>
+    </ol>
+    <pre>PicSaveComp.exe --batch "D:\Képek" --out "D:\Képek_comp" [--preset Óvatos|Normál|Erős] [--encoder auto|qtune|jpegli] [--workers N]</pre>
+    <div class="warn">
+      <span lang="hu">⚠️ <b>Ez is veszteséges tömörítés.</b> Fontos képeknél ne írd felül az eredetit: ments külön mappába, vagy legyen róla biztonsági mentés.</span>
+      <span lang="en">⚠️ <b>This is still lossy compression.</b> Don't overwrite important originals: save to a separate folder or keep a backup.</span>
+    </div>
+  </div>
+</section>
+
+<section id="nyelvek">
+  <div class="wrap">
+    <h2><span lang="hu">Miért három nyelven?</span><span lang="en">Why three languages?</span></h2>
+    <p class="sub">
+      <span lang="hu">A program Pythonban született, aztán átírtam C#-ra és C++-ra. Mindhárom ugyanazt az eljárást használja és ugyanazt az eredményt adja. A C++ változat a leggyorsabb és a legkisebb, a Python a legkönnyebben olvasható. A forráskód kommentjei magyarul és angolul is olvashatók.</span>
+      <span lang="en">The program was born in Python, then ported to C# and C++. All three use the same method and give the same results. The C++ build is the fastest and smallest, the Python one the easiest to read. Source comments are in Hungarian and English.</span>
+    </p>
+    <div class="grid">
+      <div class="card"><h3>Python</h3><p><span lang="hu">Pillow, NumPy, SciPy, Tkinter. Kiadás: Cython + PyInstaller.</span><span lang="en">Pillow, NumPy, SciPy, Tkinter. Release: Cython + PyInstaller.</span></p></div>
+      <div class="card"><h3>C#</h3><p><span lang="hu">.NET Framework 4.8, WinForms, saját JPEG-kódoló, külső csomag nélkül.</span><span lang="en">.NET Framework 4.8, WinForms, own JPEG encoder, no packages.</span></p></div>
+      <div class="card"><h3>C++</h3><p><span lang="hu">Win32 + WIC, statikus futtatókönyvtár: egyetlen exe, függőség nélkül.</span><span lang="en">Win32 + WIC, static runtime: a single exe, no dependencies.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0 0 6px"><b>PicSaveComp 1.2</b> · © 2026 Sarkament Ádám · Dreament · Hungary · <span lang="hu">AI segítségével</span><span lang="en">with AI assistance</span></p>
+    <p style="margin:0 0 6px"><span lang="hu">Licenc: </span><span lang="en">License: </span><a data-gh="license" href="#">MIT</a></p>
+    <p style="margin:0 0 6px"><span lang="hu">A jpegli a libjxl projekt része (BSD-3-Clause, © the JPEG XL Project Authors).</span><span lang="en">jpegli is part of the libjxl project (BSD-3-Clause, © the JPEG XL Project Authors).</span></p>
+    <p style="margin:0"><span lang="hu">A JPEGmini a tulajdonosának védjegye; a projekt nem áll kapcsolatban vele, az összehasonlítás saját mérés.</span><span lang="en">JPEGmini is a trademark of its owner; this project is not affiliated with it, the comparison is our own measurement.</span></p>
+  </div>
+</footer>
+
+<script>
+  // GitHub tárhely – feltöltés után írd át a saját felhasználónevedre és repódra.
+  // EN: GitHub repository – change to your own user name and repository after uploading.
+  const REPO = "OWNER/REPO";
+
+  const repoUrl = "https://github.com/" + REPO;
+  document.querySelectorAll('[data-gh="repo"]').forEach(a => a.href = repoUrl);
+  document.querySelectorAll('[data-gh="releases"]').forEach(a => a.href = repoUrl + "/releases/latest");
+  document.querySelectorAll('[data-gh="license"]').forEach(a => a.href = repoUrl + "/blob/main/LICENSE");
+
+  // nyelvváltás (megjegyzi) / language switch (remembered)
+  const root = document.documentElement;
+  function setLang(l) {
+    root.dataset.lang = l; root.lang = l;
+    document.title = l === "en" ? "PicSaveComp – JPEG recompressor" : "PicSaveComp – JPEG újratömörítő";
+    try { localStorage.setItem("psc-lang", l); } catch (e) {}
+  }
+  let saved = null;
+  try { saved = localStorage.getItem("psc-lang"); } catch (e) {}
+  const q = new URLSearchParams(location.search).get("lang");
+  setLang((q === "hu" || q === "en") ? q : saved || ((navigator.language || "hu").toLowerCase().startsWith("hu") ? "hu" : "en"));
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));
+
+  // opcionális képek: csak ha léteznek / optional screenshots: shown only if present
+  document.querySelectorAll(".opt-img img").forEach(img => {
+    const show = () => img.closest(".opt-img").classList.add("ok");
+    if (img.complete && img.naturalWidth > 0) show();
+    img.addEventListener("load", show);
+  });
+</script>
+</body>
+</html>

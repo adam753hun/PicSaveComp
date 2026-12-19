@@ -1,0 +1,17 @@
+# A kiadási ZIP-ek a GitHub Release-be kerülnek, nem a repóba
+# EN: release ZIPs go to GitHub Releases, not into the repository
+release/
+
+# Fordítási kimenet / build output
+**/dist/
+python/build/
+csharp/obj/
+csharp/bin/
+cpp/build/
+__pycache__/
+*.pyc
+
+# Szerkesztők / editors
+.vs/
+.vscode/
+*.user
