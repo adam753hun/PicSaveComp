@@ -4,7 +4,7 @@
 
 Verzió / Version **1.2** · © 2026 Sarkament Ádám · Dreament · Hungary
 
-[Magyar](#magyar) · [English](#english) · [Bemutató oldal / Project page](https://adam753hun.github.io/PicSaveComp/)
+[Magyar](#magyar) · [English](#english) · 
 
 ---
 
