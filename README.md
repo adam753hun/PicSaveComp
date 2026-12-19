@@ -4,7 +4,42 @@
 
 Verzió / Version **1.2** · © 2026 Sarkament Ádám · Dreament · Hungary
 
-[Magyar](#magyar) · [English](#english) · 
+[Magyar](#magyar) · [English](#english)
+
+---
+
+## Képernyőképek / Screenshots
+
+<p align="center">
+  <img src="img_0.jpg" alt="PicSaveComp 1.2 főablak / main window" width="900">
+</p>
+
+<p align="center"><em>Egyszerű, hordozható kezelőfelület kötegelt JPEG-feldolgozáshoz. / Simple portable interface for batch JPEG processing.</em></p>
+
+### Vizuális összehasonlítás / Visual comparison
+
+Az eredeti és a feldolgozott kép egymás mellett, osztott vagy felerősített különbségnézetben is ellenőrizhető, szinkronizált nagyítással.
+
+The original and processed images can be inspected side by side, in split view or with an amplified difference display, using synchronized zoom.
+
+<p align="center">
+  <img src="img_3.jpg" alt="PicSaveComp eredeti és feldolgozott kép összehasonlítása / original and processed image comparison" width="900">
+</p>
+
+<details>
+<summary><strong>További összehasonlító nézetek / More comparison views</strong></summary>
+
+<br>
+
+<p align="center">
+  <img src="img_1.jpg" alt="PicSaveComp összehasonlító nézet / comparison view" width="900">
+</p>
+
+<p align="center">
+  <img src="img_2.jpg" alt="PicSaveComp különbség- és részletvizsgálat / difference and detail inspection" width="900">
+</p>
+
+</details>
 
 ---
 
